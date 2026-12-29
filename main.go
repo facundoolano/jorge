@@ -19,7 +19,7 @@ func main() {
 		&cli,
 		kong.UsageOnError(),
 		kong.HelpOptions{FlagsLast: true},
-		kong.Vars{"version": "jorge v0.12.0"},
+		kong.Vars{"version": "jorge v0.13.0"},
 	)
 	err := ctx.Run()
 	ctx.FatalIfErrorf(err)
