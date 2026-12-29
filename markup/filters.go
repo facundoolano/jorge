@@ -28,6 +28,7 @@ func loadJekyllFilters(e *liquid.Engine, siteUrl string, includesDir string) {
 	e.RegisterFilter("filter", filter)
 	e.RegisterFilter("group_by", groupByFilter)
 	e.RegisterFilter("group_by_exp", groupByExpFilter)
+	e.RegisterFilter("number_of_words", numberOfWords)
 	e.RegisterFilter("slugify", Slugify)
 	e.RegisterFilter("sort", sortFilter)
 	e.RegisterFilter("keys", keysFilter)
@@ -97,18 +98,6 @@ func loadJekyllFilters(e *liquid.Engine, siteUrl string, includesDir string) {
 	})
 }
 
-var nonWordRegex = regexp.MustCompile(`[^\w-]`)
-var whitespaceRegex = regexp.MustCompile(`\s+`)
-
-// Slugify converts a title to a slug using the same rules as post filenames.
-func Slugify(title string) string {
-	slug := strings.ToLower(title)
-	slug = strings.TrimSpace(slug)
-	slug = norm.NFD.String(slug)
-	slug = whitespaceRegex.ReplaceAllString(slug, "-")
-	return nonWordRegex.ReplaceAllString(slug, "")
-}
-
 func filter(values []map[string]interface{}, key string) []interface{} {
 	var result []interface{}
 	for _, value := range values {
@@ -172,6 +161,25 @@ func groupByFilter(array []map[string]interface{}, property string) []map[string
 		result = append(result, map[string]interface{}{"name": k, "items": v})
 	}
 	return result
+}
+
+// Like GoJekyll's \w+, but with Unicode letters, numbers, and combining marks.
+var wordRegex = regexp.MustCompile(`[\pL\pN_][\pL\pM\pN_]*`)
+
+func numberOfWords(s string) int {
+	return len(wordRegex.FindAllStringIndex(s, -1))
+}
+
+var nonWordRegex = regexp.MustCompile(`[^\w-]`)
+var whitespaceRegex = regexp.MustCompile(`\s+`)
+
+// Slugify converts a title to a slug using the same rules as post filenames.
+func Slugify(title string) string {
+	slug := strings.ToLower(title)
+	slug = strings.TrimSpace(slug)
+	slug = norm.NFD.String(slug)
+	slug = whitespaceRegex.ReplaceAllString(slug, "-")
+	return nonWordRegex.ReplaceAllString(slug, "")
 }
 
 func keysFilter(m map[string]interface{}) []string {
