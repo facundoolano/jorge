@@ -1,4 +1,4 @@
-.PHONY: bump_version major minor patch docs
+.PHONY: bump_version major minor patch docs install test
 
 major:
 	@$(MAKE) TYPE=major bump_version
@@ -33,3 +33,9 @@ bump_version:
 docs:
 	jorge build docs
 	rsync -vPrz --delete docs/target/ root@olano.dev:/var/www/jorge
+
+install:
+	go install
+
+test:
+	go test ./...
