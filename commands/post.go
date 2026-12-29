@@ -4,13 +4,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/alecthomas/kong"
 	"github.com/facundoolano/jorge/config"
-	"golang.org/x/text/unicode/norm"
+	"github.com/facundoolano/jorge/markup"
 )
 
 var DEFAULT_FRONTMATTER string = `---
@@ -43,7 +42,7 @@ func (cmd *Post) Run(ctx *kong.Context) error {
 		return err
 	}
 	now := time.Now()
-	slug := slugify(title)
+	slug := markup.Slugify(title)
 	filename := strings.ReplaceAll(config.PostFormat, ":title", slug)
 
 	filename = strings.ReplaceAll(filename, ":year", fmt.Sprintf("%d", now.Year()))
@@ -76,17 +75,4 @@ func (cmd *Post) Run(ctx *kong.Context) error {
 	}
 	fmt.Println("added", path)
 	return nil
-}
-
-var nonWordRegex = regexp.MustCompile(`[^\w-]`)
-var whitespaceRegex = regexp.MustCompile(`\s+`)
-
-func slugify(title string) string {
-	slug := strings.ToLower(title)
-	slug = strings.TrimSpace(slug)
-	slug = norm.NFD.String(slug)
-	slug = whitespaceRegex.ReplaceAllString(slug, "-")
-	slug = nonWordRegex.ReplaceAllString(slug, "")
-
-	return slug
 }

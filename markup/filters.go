@@ -16,9 +16,9 @@ import (
 	"github.com/osteele/liquid"
 	"github.com/osteele/liquid/evaluator"
 	"github.com/osteele/liquid/expressions"
-	"github.com/yuin/goldmark"
-
 	"github.com/osteele/liquid/render"
+	"github.com/yuin/goldmark"
+	"golang.org/x/text/unicode/norm"
 )
 
 // a lot of the filters and tags available at jekyll aren't default liquid manually adding them here
@@ -28,6 +28,7 @@ func loadJekyllFilters(e *liquid.Engine, siteUrl string, includesDir string) {
 	e.RegisterFilter("filter", filter)
 	e.RegisterFilter("group_by", groupByFilter)
 	e.RegisterFilter("group_by_exp", groupByExpFilter)
+	e.RegisterFilter("slugify", Slugify)
 	e.RegisterFilter("sort", sortFilter)
 	e.RegisterFilter("keys", keysFilter)
 	e.RegisterFilter("where", whereFilter)
@@ -94,6 +95,18 @@ func loadJekyllFilters(e *liquid.Engine, siteUrl string, includesDir string) {
 	e.RegisterTag("include", func(rc render.Context) (string, error) {
 		return includeFromDir(includesDir, rc)
 	})
+}
+
+var nonWordRegex = regexp.MustCompile(`[^\w-]`)
+var whitespaceRegex = regexp.MustCompile(`\s+`)
+
+// Slugify converts a title to a slug using the same rules as post filenames.
+func Slugify(title string) string {
+	slug := strings.ToLower(title)
+	slug = strings.TrimSpace(slug)
+	slug = norm.NFD.String(slug)
+	slug = whitespaceRegex.ReplaceAllString(slug, "-")
+	return nonWordRegex.ReplaceAllString(slug, "")
 }
 
 func filter(values []map[string]interface{}, key string) []interface{} {
